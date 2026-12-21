@@ -1,6 +1,6 @@
 # California Transmission Wildfire Exposure — Findings Brief
 
-**Live page:** https://isamuthung.github.io/ca-transmission-wildfire-exposure-brief/
+**Live page:** https://isamuthung.github.io/california-transmission-wildfire-exposure/
 
 An interactive one-page brief summarizing a screening-level analysis of how much of California's ≥115 kV transmission network sits inside CAL FIRE Very High Fire Hazard Severity Zones and 1990–2024 wildfire perimeters. It includes an interactive map, the method, results charts, a ranked table of the most exposed lines, and caveats.
 
