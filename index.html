@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transmission wildfire exposure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121110);--ink:light-dark(#1b1916,#ece8e2);--mute:light-dark(#5e5850,#a8a097);--rule:light-dark(#e6e1da,#2c2925);--soft:light-dark(#f6f3ef,#1b1917);
+--fire:#ff6a13;--vh:#c8102e;--line:light-dark(#8a8580,#7d7770);--hot:light-dark(#c74a00,#ff8a3d);
+--night:#141210;--night2:#1e1b18;--nightink:#f1ece5;--nightmute:#b3aba1}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip;margin:0}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,52px);font-weight:700}
+h2{font-size:clamp(26px,3.4vw,38px);font-weight:700;margin-bottom:.4em}
+h3{font-size:22px;font-weight:600;margin-bottom:.3em}
+p{max-width:68ch;margin:.5em 0}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+.hero{background:var(--night);color:var(--nightink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.2rem)}
+.hero p{color:var(--nightmute)}
+.note{display:inline-block;font-size:13px;color:#ffd2b5;background:#3a2418;border-radius:6px;padding:4px 10px;margin-bottom:14px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:clamp(20px,3vw,44px);align-items:start}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 22px;margin-top:22px}
+.fig b{display:block;font:700 clamp(30px,4vw,42px)/1 "Barlow Condensed",sans-serif;color:var(--nightink)}
+.fig b.f{color:var(--fire)}.fig b.r{color:#ff5a6e}
+.fig span{font-size:14px;color:var(--nightmute)}
+.mapwrap{background:var(--night2);border-radius:12px;overflow:hidden;position:relative}
+#map{display:block;width:100%;height:min(72vh,640px);touch-action:none;cursor:grab}
+.layers{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px;border-top:1px solid #2e2a26}
+.layers label{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--nightink);min-height:36px;padding:0 10px;border-radius:18px;background:#2a2622;cursor:pointer}
+.layers input{accent-color:var(--fire);width:16px;height:16px}
+.sw{width:14px;height:10px;border-radius:2px;display:inline-block}
+.maphint{position:absolute;top:10px;left:12px;font-size:13px;color:var(--nightmute);pointer-events:none}
+#tip{position:absolute;pointer-events:none;background:#000c;color:#fff;font-size:13px;padding:6px 9px;border-radius:6px;max-width:240px}
+.zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:40px;height:40px;border-radius:8px;border:0;background:#2a2622;color:#fff;font-size:20px;cursor:pointer}
+button:focus-visible,label:focus-within,a:focus-visible{outline:2px solid var(--fire);outline-offset:2px}
+.cmp{display:grid;gap:18px;margin-top:10px}
+.row{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:6px 16px;align-items:center}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}}
+.bars{display:grid;gap:4px}
+.bar{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.bar i{display:block;height:20px;border-radius:3px;background:var(--line);flex:none;min-width:2px}
+.bar.new i{background:var(--fire)}
+.bar.new{color:var(--ink);font-weight:600}
+.steps{list-style:none;padding:0;margin:18px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px}
+.steps li{background:var(--soft);border-radius:10px;padding:16px}
+.steps b{display:block;font:600 19px/1.15 "Barlow Condensed",sans-serif;margin-bottom:6px}
+.steps small{display:block;color:var(--mute);font-size:14px;line-height:1.45}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,44px);margin-top:10px}
+@media(max-width:800px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.cls{display:grid;gap:10px;margin-top:12px}
+.cls div{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:15px}
+.cls i{display:block;height:22px;border-radius:3px}
+.cls span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+svg text{font:13px Barlow,sans-serif;fill:var(--mute)}
+#pareto{width:100%;height:260px;display:block}
+.tbl{overflow-x:auto;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}tbody tr:hover,tbody tr.on{background:var(--soft)}
+.cav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px 28px;margin-top:10px}
+.cav p{margin:0;font-size:15px;color:var(--mute)}.cav b{color:var(--ink)}
+.alt{background:var(--soft)}
+.fun{display:grid;gap:12px;margin:18px 0 6px}
+.fun div{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:6px 16px;align-items:center}
+@media(max-width:600px){.fun div{grid-template-columns:minmax(0,1fr)}}
+.fun span{font-size:15px}.fun em{font-style:normal;display:flex;align-items:center;gap:10px;font:600 18px "Barlow Condensed",sans-serif}
+.fun i{display:block;height:30px;border-radius:3px;flex:none;min-width:3px}
+.code{background:#181614;color:#efe9e1;border-radius:10px;padding:16px 18px;font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace;margin-top:10px}
+.src{font-size:13px;color:var(--mute);margin-top:16px}
+.k{color:var(--hot);font-weight:600}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+<section class="band hero"><div class="in">
+<div class="top">
+<div>
+<h1>5,446 km of California's high-voltage lines run through land burned by wildfire since 1990</h1>
+<p>A screening of 2,167 public ≥115&nbsp;kV transmission line records against CAL FIRE hazard zones and 1990–2024 wildfire perimeters. It measures exposure, meaning where lines and fire coincide in space, not risk of failure.</p>
+<div class="figs">
+<div class="fig"><b>7,126 km</b><span>in Very High hazard zones (21% of length analyzed)</span></div>
+<div class="fig"><b class="f">640</b><span>line records cross a 1990–2024 wildfire perimeter</span></div>
+<div class="fig"><b class="r">2,621 km</b><span>both Very High hazard and burned, on 389 lines</span></div>
+<div class="fig"><b>44%</b><span>of that joint length sits on just 10% of the exposed lines</span></div>
+</div>
+</div>
+<div class="mapwrap">
+<canvas id="map" aria-label="Map of California transmission lines with Very High hazard zones and wildfire footprint"></canvas>
+<div class="maphint">Drag to pan, scroll or use the buttons to zoom</div>
+<div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zre" aria-label="Reset view">⟲</button></div>
+<div id="tip" hidden></div>
+<div class="layers">
+<label><input type="checkbox" id="L_vh" checked><span class="sw" style="background:#c8102e"></span>Very High hazard</label>
+<label><input type="checkbox" id="L_fire" checked><span class="sw" style="background:#ff6a13"></span>Burned 1990–2024</label>
+<label><input type="checkbox" id="L_tx" checked><span class="sw" style="background:#9b958e"></span>All lines</label>
+<label><input type="checkbox" id="L_joint" checked><span class="sw" style="background:#ffe14d"></span>Lines with joint exposure</label>
+</div>
+</div>
+</div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>From 56,200 km of line to a 2,621 km shortlist</h2>
+<p>Each screen narrows the network. Lines first have to fall inside CAL FIRE hazard mapping, then inside a Very High zone, then inside land that has actually burned since 1990.</p>
+<div class="fun" id="fun"></div>
+<p class="src">Separately, 5,446 km of line on 640 records crosses a 1990–2024 wildfire perimeter in any hazard class, including on federal land that hazard mapping does not cover.</p>
+</div></section>
+
+<section class="band alt"><div class="in">
+<h2>What we did, exactly</h2>
+<p>A seven-notebook pipeline. Three notebooks load and standardize public data into PostGIS, three compute overlaps there, and one builds the tables and figures. Every intersection runs in California Albers (EPSG:3310), so lengths are true kilometres. Each expensive result is cached as a table and reused by the reporting and map layers.</p>
+<ol class="steps">
+<li><b>1 · Hazard zones</b><small>CAL FIRE FHSZ for state areas (SRA, 2023) and local areas (LRA, 2025). Codes −3, 1, 2, 3 become NonWildland, Moderate, High, Very High. Geometry is repaired with ST_MakeValid.</small></li>
+<li><b>2 · Wildfire perimeters</b><small>CAL FIRE FRAP wildfire perimeters (layer firep24_1), 1990–2024: 10,363 fires. They are dissolved with ST_UnaryUnion into a single "burned at least once" footprint, so overlapping fires never double-count.</small></li>
+<li><b>3 · Transmission lines</b><small>HIFLD Electric Power Transmission Lines. Voltage is parsed to kV and filtered to ≥115&nbsp;kV, then clipped to a California bounding box: 2,167 line records.</small></li>
+<li><b>4 · Hazard overlap</b><small>Each line is intersected with each hazard polygon, and only line pieces are kept (ST_CollectionExtract). Length is summed per line and class.</small></li>
+<li><b>5 · Fire overlap</b><small>Each line is intersected with the burned footprint, and the burned length is summed per line.</small></li>
+<li><b>6 · Joint exposure</b><small>Very High pieces are clipped again by the burned footprint. Whatever survives is in top-tier modeled hazard and has actually burned. It is summed per line.</small></li>
+<li><b>7 · Synthesis &amp; map</b><small>Summary tables, ranked lines and figures come from the cached results. Clipped segments are exported to vector tiles (tippecanoe → PMTiles) for a static web map.</small></li>
+</ol>
+<h3 style="margin-top:28px">The core joint-exposure query</h3>
+<pre class="code"><code>WITH vh_lines AS (          -- line pieces inside Very High zones
+  SELECT t.line_id,
+         ST_CollectionExtract(ST_Intersection(t.geom, vh.geom), 2) AS geom
+  FROM tx_lines_3310 t
+  JOIN hazard_vh_3310 vh ON ST_Intersects(t.geom, vh.geom)
+)
+SELECT v.line_id,             -- ...that also lie in the burned footprint
+       SUM(ST_Length(ST_CollectionExtract(ST_Intersection(v.geom, f.geom), 2)) / 1000.0) AS joint_km
+FROM vh_lines v
+CROSS JOIN fire_union_3310 f
+WHERE ST_Intersects(v.geom, f.geom)
+GROUP BY v.line_id;</code></pre>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>One fifth of analyzed line length is Very High hazard, but joint exposure is concentrated</h2>
+<div class="grid2">
+<div>
+<h3>Line length by hazard class</h3>
+<p>Share of the 34,199 km of line that falls inside state or local hazard mapping.</p>
+<div class="cls" id="cls"></div>
+</div>
+<div>
+<h3>Concentration of joint exposure</h3>
+<p>Lines ranked by joint km; the curve shows the cumulative share. The top 39 lines carry 44% of it.</p>
+<svg id="pareto" role="img" aria-label="Cumulative share of joint exposure by line rank"></svg>
+</div>
+</div>
+</div></section>
+
+<section class="band alt"><div class="in">
+<h2>Where to look first: lines with the most joint exposure</h2>
+<p>Select a row to find it on the map. "Line" is one HIFLD record, so a long circuit can appear as several records. Owner is as recorded in HIFLD, which has attribution errors: the Southern California 230&nbsp;kV lines credited to Azusa Light &amp; Power are a likely example.</p>
+<div class="tbl"><table class="stack" id="top"><thead><tr><th>Rank</th><th>Line ID</th><th>Owner</th><th class="n">kV</th><th class="n">Joint km</th><th class="n">Burned km</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>What these numbers do and do not say</h2>
+<div class="cav">
+<p><b>Exposure, not risk.</b> Overlap is co-location only. Nothing here models ignition, spread, vegetation, hardening, protection or outage likelihood.</p>
+<p><b>Federal land is outside the denominator.</b> FHSZ does not map federal responsibility areas, so about 22,000 km of the 56,200 km of line geometry has no hazard class. The fire overlap still counts it.</p>
+<p><b>Public line data is incomplete.</b> HIFLD geometry is indicative. The California box also catches some lines just over the Oregon, Nevada and Arizona borders.</p>
+<p><b>Data vintages.</b> FHSZ: state areas adopted 2024 (2023 map), local areas 2025. Wildfire perimeters run through the 2024 season. Line geometry is HIFLD as published, and its owner field has known attribution errors.</p>
+</div>
+<p class="src">Sources: CAL FIRE Fire Hazard Severity Zones (SRA 2023, LRA 2025); CAL FIRE FRAP fire perimeters; HIFLD Electric Power Transmission Lines. Map layers are simplified to about 400 m for display, and every number comes from the full-resolution PostGIS run.</p>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script>
+{
+const D = {"fire_km":5446.454419504601,"fire_lines":640,"joint_km":2620.7537681470812,"joint_lines":389,"all_km":56196.095456165946,"tot_km":34198.71718988747,"vh_km":7125.682926432118,"classes":[{"cls":"NonWildland","km":13908.500685044426},{"cls":"Moderate","km":6286.935332802167},{"cls":"High","km":6877.59824560876},{"cls":"Very High","km":7125.682926432118}],"cum":[0.0275,0.0541,0.0804,0.0939,0.107,0.12,0.133,0.1459,0.1587,0.1715,0.1842,0.196,0.2076,0.2192,0.2304,0.2411,0.2516,0.2622,0.2726,0.2828,0.2929,0.303,0.3127,0.3223,0.3317,0.3407,0.3493,0.3579,0.3664,0.3748,0.3829,0.3908,0.3985,0.4059,0.4129,0.4198,0.4266,0.4333,0.44,0.4466,0.4532,0.4597,0.4663,0.4728,0.479,0.4851,0.4912,0.4973,0.5033,0.509,0.5143,0.5196,0.5248,0.53,0.5352,0.5402,0.5452,0.5502,0.5552,0.5601,0.565,0.5699,0.5747,0.5795,0.5842,0.589,0.5936,0.5982,0.6026,0.6068,0.6111,0.6153,0.6194,0.6235,0.6276,0.6317,0.6357,0.6396,0.6436,0.6475,0.6513,0.6551,0.6589,0.6627,0.6664,0.6701,0.6737,0.6772,0.6808,0.6843,0.6878,0.6913,0.6947,0.6981,0.7015,0.7048,0.7082,0.7114,0.7146,0.7178,0.7208,0.7238,0.7268,0.7298,0.7328,0.7358,0.7388,0.7417,0.7446,0.7475,0.7504,0.7533,0.7562,0.759,0.7618,0.7646,0.7674,0.7702,0.7729,0.7756,0.7782,0.7809,0.7835,0.7861,0.7887,0.7912,0.7937,0.7961,0.7985,0.8009,0.8033,0.8056,0.808,0.8104,0.8127,0.8151,0.8174,0.8197,0.822,0.8243,0.8265,0.8287,0.8309,0.833,0.8351,0.8372,0.8393,0.8413,0.8434,0.8453,0.8473,0.8493,0.8512,0.8531,0.8549,0.8568,0.8586,0.8604,0.8623,0.8641,0.8658,0.8675,0.8692,0.8709,0.8726,0.8742,0.8759,0.8776,0.8792,0.8809,0.8826,0.8842,0.8859,0.8875,0.8891,0.8907,0.8923,0.8938,0.8953,0.8968,0.8982,0.8996,0.901,0.9024,0.9037,0.9049,0.9062,0.9075,0.9088,0.91,0.9112,0.9124,0.9136,0.9148,0.9159,0.9171,0.9183,0.9195,0.9207,0.9218,0.923,0.9241,0.9252,0.9264,0.9275,0.9286,0.9297,0.9307,0.9318,0.9328,0.9338,0.9348,0.9358,0.9368,0.9378,0.9388,0.9397,0.9407,0.9416,0.9425,0.9434,0.9443,0.9451,0.946,0.9469,0.9477,0.9486,0.9494,0.9502,0.951,0.9518,0.9526,0.9534,0.9542,0.9549,0.9557,0.9564,0.9572,0.9579,0.9586,0.9593,0.96,0.9607,0.9614,0.9621,0.9627,0.9634,0.964,0.9646,0.9653,0.9658,0.9664,0.967,0.9675,0.9681,0.9687,0.9692,0.9698,0.9703,0.9708,0.9714,0.9719,0.9724,0.9729,0.9734,0.9739,0.9745,0.975,0.9754,0.9759,0.9764,0.9769,0.9774,0.9778,0.9783,0.9787,0.9792,0.9796,0.98,0.9805,0.9809,0.9813,0.9817,0.9821,0.9826,0.9829,0.9833,0.9837,0.9841,0.9845,0.9849,0.9853,0.9856,0.986,0.9864,0.9867,0.9871,0.9874,0.9878,0.9881,0.9884,0.9887,0.989,0.9893,0.9896,0.9899,0.9902,0.9904,0.9907,0.991,0.9912,0.9915,0.9917,0.992,0.9922,0.9925,0.9927,0.9929,0.9931,0.9934,0.9936,0.9938,0.994,0.9942,0.9944,0.9946,0.9947,0.9949,0.9951,0.9953,0.9954,0.9956,0.9958,0.9959,0.9961,0.9962,0.9964,0.9965,0.9966,0.9968,0.9969,0.997,0.9972,0.9973,0.9974,0.9975,0.9976,0.9977,0.9978,0.9979,0.998,0.9982,0.9983,0.9983,0.9984,0.9985,0.9986,0.9987,0.9988,0.9989,0.999,0.999,0.9991,0.9992,0.9992,0.9993,0.9994,0.9994,0.9995,0.9995,0.9996,0.9996,0.9997,0.9997,0.9998,0.9998,0.9998,0.9998,0.9999,0.9999,0.9999,0.9999,0.9999,1.0,1.0,1.0,1.0,1.0,1.0],"top10_n":39,"top":[{"id":1929,"owner":"Southern California Edison","kv":230,"joint":72.15,"fire":81.3},{"id":1269,"owner":"Pacific Gas & Electric Company","kv":500,"joint":69.58,"fire":90.25},{"id":769,"owner":"Pacific Gas & Electric Company","kv":500,"joint":68.91,"fire":89.95},{"id":1779,"owner":"San Diego Gas & Electric","kv":500,"joint":35.38,"fire":58.16},{"id":958,"owner":"LADWP","kv":500,"joint":34.35,"fire":35.88},{"id":1933,"owner":"LADWP","kv":500,"joint":34.1,"fire":35.46},{"id":784,"owner":"Azusa Light & Power","kv":230,"joint":34.07,"fire":34.87},{"id":75,"owner":"Azusa Light & Power","kv":230,"joint":33.81,"fire":34.73},{"id":1492,"owner":"Azusa Light & Power","kv":230,"joint":33.65,"fire":34.59},{"id":509,"owner":"Azusa Light & Power","kv":230,"joint":33.53,"fire":33.6},{"id":1732,"owner":"Azusa Light & Power","kv":230,"joint":33.22,"fire":33.32},{"id":1268,"owner":"Azusa Light & Power","kv":500,"joint":30.84,"fire":32.3},{"id":1272,"owner":"Pacific Gas & Electric Company","kv":230,"joint":30.54,"fire":48.64},{"id":1924,"owner":"Southern California Edison","kv":500,"joint":30.3,"fire":65.43},{"id":1655,"owner":"Azusa Light & Power","kv":230,"joint":29.36,"fire":29.44},{"id":2049,"owner":"LADWP","kv":287,"joint":27.98,"fire":52.05},{"id":1529,"owner":"Azusa Light & Power","kv":230,"joint":27.68,"fire":27.94},{"id":2048,"owner":"LADWP","kv":287,"joint":27.64,"fire":51.85},{"id":1954,"owner":"Southern California Edison","kv":500,"joint":27.43,"fire":62.98},{"id":1827,"owner":"San Diego Gas & Electric","kv":230,"joint":26.58,"fire":36.68},{"id":209,"owner":"San Diego Gas & Electric","kv":230,"joint":26.57,"fire":36.66},{"id":348,"owner":"Pacific Gas & Electric Company","kv":230,"joint":26.42,"fire":59.58},{"id":537,"owner":"Pacific Gas & Electric Company","kv":115,"joint":25.44,"fire":29.53},{"id":2044,"owner":"Southern California Edison","kv":500,"joint":25.04,"fire":54.84},{"id":1160,"owner":"Pacific Gas & Electric Company","kv":230,"joint":24.83,"fire":34.39}],"joint_ids":[1929,1269,769,1779,958,1933,784,75,1492,509,1732,1268,1272,1924,1655,2049,1529,2048,1954,1827,209,348,537,2044,1160,1922,233,416,553,360,1234,1491,1857,481,1930,816,823,614,104,2113,1918,2098,2110,2097,1530,1559,288,961,2111,1556,32,576,1578,1278,1778,1584,2059,2068,1920,2067,683,479,850,1810,1614,556,2035,1092,910,1921,843,1915,2162,996,1267,635,2037,1932,1276,1159,544,2163,334,1916,2161,2012,2164,801,1009,1667,985,2015,1526,603,534,593,1515,750,1262,935,1395,2063,1378,1392,1934,324,1218,518,601,1719,1228,832,2058,654,1042,2039,1109,1623,864,1090,1453,559,1338,1243,1479,616,1858,1085,1583,677,199,812,637,432,450,1925,510,806,1287,2052,2057,513,1116,502,706,300,2036,1231,2042,2043,1521,1106,515,1868,1931,1354,1558,1324,1271,1464,1917,2053,566,1721,928,1516,1493,1824,2041,1845,444,1135,504,2064,24,1185,1887,2066,2112,754,1710,473,1199,211,626,1425,278,679,1927,795,402,1812,1674,379,943,1056,1204,1539,775,1881,1638,467,1960,2046,1458,872,964,2045,1919,1738,786,1598,1589,694,1129,1051,681,453,717,1039,1057,702,1467,1650,546,927,373,1111,1127,2038,609,1022,1814,165,1300,1055,1630,594,312,588,543,1091,1239,861,428,1885,153,1899,1512,583,1865,295,275,296,904,1600,815,1100,780,1448,1356,1760,833,1032,915,2167,1482,1621,1799,1028,186,605,368,1844,27,1270,826,684,1895,1485,1477,1641,772,760,1533,522,744,110,35,218,1190,1502,1353,1003,1266,1843,989,1553,503,1642,1484,585,1770,1963,2040,1853,1576,512,982,836,952,1382,310,1048,875,376,1892,2013,1241,1789,364,124,307,1851,697,387,1593,1514,136,551,1077,167,805,871,867,11,1187,1375,968,1337,1928,893,16,771,474,1146,1136,1635,622,960,1684,1956,162,1755,757,1319,1961,34,1658,25,911,766,203,60,1711,1615,939,1295,564,1923,138,1724,2014,506,602,678,241,693,204,1193,1532,1449,193,1864,1687,264,26,562,582],"lineinfo":[[1929,"Southern California Edison",230,72.15],[1269,"Pacific Gas & Electric Company",500,69.58],[769,"Pacific Gas & Electric Company",500,68.91],[1779,"San Diego Gas & Electric",500,35.38],[958,"LADWP",500,34.35],[1933,"LADWP",500,34.1],[784,"Azusa Light & Power",230,34.07],[75,"Azusa Light & Power",230,33.81],[1492,"Azusa Light & Power",230,33.65],[509,"Azusa Light & Power",230,33.53],[1732,"Azusa Light & Power",230,33.22],[1268,"Azusa Light & Power",500,30.84],[1272,"Pacific Gas & Electric Company",230,30.54],[1924,"Southern California Edison",500,30.3],[1655,"Azusa Light & Power",230,29.36],[2049,"LADWP",287,27.98],[1529,"Azusa Light & Power",230,27.68],[2048,"LADWP",287,27.64],[1954,"Southern California Edison",500,27.43],[1827,"San Diego Gas & Electric",230,26.58],[209,"San Diego Gas & Electric",230,26.57],[348,"Pacific Gas & Electric Company",230,26.42],[537,"Pacific Gas & Electric Company",115,25.44],[2044,"Southern California Edison",500,25.04],[1160,"Pacific Gas & Electric Company",230,24.83],[1922,"Southern California Edison",220,23.45],[233,"Pacific Gas & Electric Company",230,22.58],[416,"San Diego Gas & Electric",230,22.54],[553,"San Diego Gas & Electric",230,22.21],[360,"Azusa Light & Power",230,22.09],[1234,"Azusa Light & Power",230,21.1],[1491,"San Diego Gas & Electric",230,20.86],[1857,"Pacific Gas & Electric Company",500,20.11],[481,"Pacific Gas & Electric Company",115,19.33],[1930,"Southern California Edison",500,18.44],[816,"Not available",230,18.08],[823,"Pacific Gas & Electric Company",230,17.73],[614,"Pacific Gas & Electric Company",115,17.65],[104,"Pacific Gas & Electric Company",230,17.59],[2113,"Sothern California Edison",220,17.31],[1918,"Southern California Eddison",220,17.29],[2098,"Southern California Edison",500,17.1],[2110,"Southern California Edison",220,17.09],[2097,"Southern California Edison",500,17.08],[1530,"San Diego Gas & Electric",230,16.3],[1559,"Not available",230,16.06],[288,"Azusa Light & Power",230,16.03],[961,"Pacific Gas & Electric Company",230,15.93],[2111,"Southern California Edison",220,15.78],[1556,"Not available",230,14.93],[32,"Bonneville Power Administration",1000,13.87],[576,"Azusa Light & Power",230,13.7],[1578,"Azusa Light & Power",230,13.68],[1278,"Azusa Light & Power",230,13.64],[1778,"Azusa Light & Power",230,13.63],[1584,"Pacific Gas & Electric Company",230,13.19],[2059,"Southern California Edison",500,13.16],[2068,"Southern California Edison",230,13.07],[1920,"Southern California Edison",220,13.01],[2067,"Southern California Edison",230,12.95],[683,"San Diego Gas & Electric",230,12.79],[479,"Pacific Gas & Electric Company",115,12.73],[850,"San Diego Gas & Electric",230,12.72],[1810,"Not available",115,12.61],[1614,"Pacific Gas & Electric Company",115,12.36],[556,"San Diego Gas & Electric",230,12.33],[2035,"Southern California Edison",220,12.25],[1092,"San Diego Gas & Electric",230,12.0],[910,"Not available",115,11.47],[1921,"Southern California Edison",220,11.16],[843,"Azusa Light & Power",230,11.03],[1915,"LADWP",230,11.01],[2162,"LADWP",230,10.87],[996,"Not available",500,10.78],[1267,"Not available",500,10.73],[635,"Pacific Gas & Electric Company",115,10.64],[2037,"Southern California Edison",500,10.51],[1932,"Southern California Edison",500,10.35],[1276,"Pacific Gas & Electric Company",230,10.34],[1159,"Pacific Gas & Electric Company",115,10.23],[544,"Pacific Gas & Electric Company",115,10.07],[2163,"LADWP",230,9.95],[334,"Pacific Gas & Electric Company",500,9.89],[1916,"LADWP",230,9.88],[2161,"LADWP",230,9.83],[2012,"Southern California Edison",500,9.63],[2164,"LADWP",230,9.36],[801,"Pacific Gas & Electric Company",230,9.31],[1009,"Not available",115,9.31],[1667,"Not available",500,9.27],[985,"Not available",500,9.19],[2015,"Southern California Edison",500,9.08],[1526,"Pacificorp",115,9.0],[603,"Pacific Gas & Electric Company",230,8.99],[534,"San Diego Gas & Electric",230,8.77],[593,"Not available",115,8.77],[1515,"San Diego Gas & Electric",230,8.73],[750,"Pacific Gas & Electric Company",115,8.51],[1262,"Not available",230,8.49],[935,"Not available",230,8.16],[1395,"Pacific Gas & Electric Company",230,7.94],[2063,"Southern California Edison",115,7.94],[1378,"Pacific Gas & Electric Company",230,7.92],[1392,"Not available",230,7.87],[1934,"Southern California Edision",230,7.82],[324,"Pacific Gas & Electric Company",230,7.81],[1218,"Pacific Gas & Electric Company",230,7.73],[518,"Not available",115,7.72],[601,"Pacific Gas & Electric Company",230,7.69],[1719,"San Diego Gas & Electric",230,7.63],[1228,"Pacific Gas & Electric Company",230,7.56],[832,"Pacific Gas & Electric Company",115,7.51],[2058,"Southern California Edison",500,7.5],[654,"Pacific Gas & Electric Company",230,7.47],[1042,"Pacific Gas & Electric Company",230,7.41],[2039,"LADWP",500,7.31],[1109,"Pacific Gas & Electric Company",230,7.3],[1623,"Not available",230,7.21],[864,"Pacific Gas & Electric Company",115,7.12],[1090,"Pacific Gas & Electric Company",115,7.05],[1453,"Not available",115,7.03],[559,"Pacific Gas & Electric Company",230,6.97],[1338,"Not available",230,6.85],[1243,"Not available",115,6.84],[1479,"Not available",500,6.68],[616,"Not available",115,6.62],[1858,"Pacific Gas & Electric Company",230,6.5],[1085,"Pacific Gas & Electric Company",230,6.43],[1583,"Pacific Gas & Electric Company",115,6.27],[677,"Pacific Gas & Electric Company",230,6.25],[199,"Pacific Gas & Electric Company",230,6.22],[812,"Pacific Gas & Electric Company",230,6.2],[637,"Pacific Gas & Electric Company",115,6.19],[432,"Pacific Gas & Electric Company",115,6.18],[450,"Not available",230,6.17],[1925,"Southern California Edison",500,6.14],[510,"Not available",230,6.09],[806,"San Diego Gas & Electric",138,6.02],[1287,"Not available",230,6.0],[2052,"Southern California Edison",115,6.0],[2057,"Southern California Edison",500,5.9],[513,"Pacific Gas & Electric Company",230,5.73],[1116,"Pacific Gas & Electric Company",230,5.7],[502,"Pacific Gas & Electric Company",230,5.54],[706,"Pacific Gas & Electric Company",230,5.51],[300,"Pacific Gas & Electric Company",230,5.49],[2036,"Southern California Edison",500,5.45],[1231,"Pacific Gas & Electric Company",230,5.39],[2042,"Southern California Edison",500,5.33],[2043,"Southern California Edison",500,5.2],[1521,"Pacific Gas & Electric Company",230,5.18],[1106,"Not available",230,5.13],[515,"Pacific Gas & Electric Company",115,5.04],[1868,"Not available",115,4.86],[1931,"Southern California Edison",115,4.86],[1354,"Azusa Light & Power",115,4.84],[1558,"Azusa Light & Power",115,4.82],[1324,"Azusa Light & Power",115,4.8],[1271,"Pacific Gas & Electric Company",115,4.77],[1464,"Not available",230,4.72],[1917,"Southern California Edison",230,4.63],[2053,"Southern California Edison",115,4.45],[566,"Pacific Gas & Electric Company",115,4.41],[1721,"Pacific Gas & Electric Company",115,4.41],[928,"Pacific Gas & Electric Company",115,4.38],[1516,"Pacific Gas & Electric Company",115,4.38],[1493,"Pacific Gas & Electric Company",115,4.38],[1824,"San Diego Gas & Electric",230,4.38],[2041,"Southern California Edison",230,4.37],[1845,"Pacific Gas & Electric Company",115,4.37],[444,"Pacific Gas & Electric Company",115,4.37],[1135,"San Diego Gas & Electric",230,4.35],[504,"Pacific Gas & Electric Company",230,4.31],[2064,"Southern California Edison",115,4.28],[24,"Pacificorp",115,4.23],[1185,"Southern California Edison",115,4.16],[1887,"San Diego Gas & Electric",138,4.14],[2066,"Southern California Edison",115,3.99],[2112,"Southern California Edison",220,3.95],[754,"San Diego Gas & Electric",230,3.83],[1710,"Pacific Gas & Electric Company",230,3.8],[473,"Not available",230,3.71],[1199,"San Diego Gas & Electric",138,3.62],[211,"San Diego Gas & Electric",500,3.53],[626,"Pacific Gas & Electric Company",115,3.4],[1425,"Pacific Gas & Electric Company",230,3.34],[278,"Pacific Gas & Electric Company",115,3.33],[679,"Pacific Gas & Electric Company",115,3.32],[1927,"LADWP",230,3.32],[795,"Pacific Gas & Electric Company",115,3.22],[402,"Pacific Gas & Electric Company",115,3.14],[1812,"Pacific Gas & Electric Company",115,3.13],[1674,"Pacific Gas & Electric Company",230,3.13],[379,"Pacific Gas & Electric Company",230,3.12],[943,"Azusa Light & Power",115,3.12],[1056,"Not available",115,3.1],[1204,"Not available",230,3.09],[1539,"Not available",230,3.09],[775,"Pacific Gas & Electric Company",230,3.09],[1881,"Pacific Gas & Electric Company",115,3.07],[1638,"Not available",115,3.05],[467,"Ccsf",115,2.96],[1960,"Southern California Edison",500,2.94],[2046,"Southern California Edison",500,2.91],[1458,"Reu",115,2.9],[872,"Not available",500,2.88],[964,"Pacific Gas & Electric Company",230,2.86],[2045,"Southern California Edison",500,2.76],[1919,"Southern California Edison",220,2.74],[1738,"Pacific Gas & Electric Company",230,2.71],[786,"Azusa Light & Power",230,2.68],[1598,"Not available",500,2.64],[1589,"Pacific Gas & Electric Company",230,2.63],[694,"Pacific Gas & Electric Company",230,2.63],[1129,"Pacific Gas & Electric Company",230,2.59],[1051,"Not available",230,2.57],[681,"Not available",230,2.47],[453,"Not available",230,2.46],[717,"Wapa",230,2.41],[1039,"Not available",230,2.38],[1057,"Azusa Light & Power",115,2.36],[702,"Pacific Gas & Electric Company",115,2.29],[1467,"San Diego Gas & Electric",138,2.28],[1650,"Pacific Gas & Electric Company",230,2.28],[546,"Pacific Gas & Electric Company",230,2.26],[927,"Azusa Light & Power",115,2.24],[373,"Pacific Gas & Electric Company",230,2.23],[1111,"Pacific Gas & Electric Company",115,2.21],[1127,"Pacific Gas & Electric Company",230,2.13],[2038,"Southern California Edison",115,2.11],[609,"San Diego Gas & Electric",138,2.07],[1022,"Not available",230,2.04],[1814,"Pacific Gas & Electric Company",230,2.04],[165,"Pacific Gas & Electric Company",115,2.02],[1300,"Pacific Gas & Electric Company",230,2.01],[1055,"Not available",230,2.01],[1630,"Pacific Gas & Electric Company",115,1.92],[594,"Pacific Gas & Electric Company",230,1.89],[312,"Pacific Gas & Electric Company",230,1.87],[588,"Pacific Gas & Electric Company",230,1.86],[543,"Pacific Gas & Electric Company",230,1.86],[1091,"Pacific Gas & Electric Company",230,1.84],[1239,"Pacific Gas & Electric Company",115,1.84],[861,"San Diego Gas & Electric",230,1.82],[428,"Not available",230,1.78],[1885,"Reu",115,1.75],[153,"San Diego Gas & Electric",230,1.71],[1899,"Pacific Gas & Electric Company",115,1.64],[1512,"San Diego Gas & Electric",138,1.64],[583,"Pacific Gas & Electric Company",230,1.6],[1865,"Pacific Gas & Electric Company",230,1.54],[295,"Not available",230,1.49],[275,"Not available",230,1.48],[296,"Pacific Gas & Electric Company",115,1.47],[904,"Not available",230,1.47],[1600,"Pacific Gas & Electric Company",115,1.47],[815,"Azusa Light & Power",115,1.44],[1100,"Pacific Gas & Electric Company",230,1.43],[780,"Ccsf",115,1.42],[1448,"Pacific Gas & Electric Company",115,1.4],[1356,"Pacific Gas & Electric Company",115,1.4],[1760,"Pacific Gas & Electric Company",230,1.38],[833,"Pacific Gas & Electric Company",230,1.37],[1032,"Azusa Light & Power",115,1.37],[915,"Pacific Gas & Electric Company",230,1.33],[2167,"Not available",500,1.33],[1482,"Pacific Gas & Electric Company",230,1.32],[1621,"Pacific Gas & Electric Company",230,1.31],[1799,"Pacific Gas & Electric Company",230,1.3],[1028,"Not available",230,1.29],[186,"Not available",230,1.27],[605,"Pacific Gas & Electric Company",230,1.24],[368,"Pacific Gas & Electric Company",230,1.21],[1844,"Azusa Light & Power",115,1.19],[27,"Pacificorp",115,1.19],[1270,"Redding Electric Utility",115,1.19],[826,"Not available",230,1.14],[684,"Not available",115,1.14],[1895,"Azusa Light & Power",230,1.13],[1485,"Pacific Gas & Electric Company",115,1.12],[1477,"Not available",230,1.11],[1641,"Pacific Gas & Electric Company",115,1.11],[772,"Pacific Gas & Electric Company",500,1.11],[760,"Pacific Gas & Electric Company",230,1.09],[1533,"Azusa Light & Power",230,1.08],[522,"Pacific Gas & Electric Company",115,1.04],[744,"Pacific Gas & Electric Company",115,1.04],[110,"Pacific Gas & Electric Company",230,1.04],[35,"Pacificorp",115,1.01],[218,"Not available",115,1.01],[1190,"Pacific Gas & Electric Company",230,1.0],[1502,"Pacific Gas & Electric Company",115,0.99],[1353,"Not available",138,0.97],[1003,"Pacific Gas & Electric Company",230,0.96],[1266,"Pacific Gas & Electric Company",230,0.96],[1843,"Pacific Gas & Electric Company",230,0.96],[989,"Not available",230,0.93],[1553,"Not available",230,0.87],[503,"San Diego Gas & Electric",230,0.85],[1642,"Pacific Gas & Electric Company",230,0.83],[1484,"Not available",230,0.81],[585,"Pacific Gas & Electric Company",115,0.81],[1770,"Pacific Gas & Electric Company",115,0.8],[1963,"Southern California Edison",500,0.8],[2040,"Southern California Edison",230,0.77],[1853,"Pacific Gas & Electric Company",115,0.76],[1576,"San Diego Gas & Electric",138,0.74],[512,"Pacific Gas & Electric Company",115,0.73],[982,"Pacific Gas & Electric Company",115,0.73],[836,"Pacific Gas & Electric Company",230,0.68],[952,"Pacific Gas & Electric Company",115,0.68],[1382,"Not available",115,0.68],[310,"Not available",230,0.64],[1048,"Pacific Gas & Electric Company",115,0.63],[875,"Pacific Gas & Electric Company",115,0.63],[376,"Not available",115,0.62],[1892,"Pacific Gas & Electric Company",115,0.61],[2013,"Southern California Edison",220,0.61],[1241,"Pacific Gas & Electric Company",115,0.59],[1789,"Pacific Gas & Electric Company",500,0.58],[364,"Pacific Gas & Electric Company",230,0.58],[124,"Azusa Light & Power",115,0.52],[307,"Not available",230,0.51],[1851,"Pacific Gas & Electric Company",115,0.5],[697,"Pacific Gas & Electric Company",115,0.5],[387,"Pacific Gas & Electric Company",115,0.5],[1593,"Pacific Gas & Electric Company",115,0.5],[1514,"Pacific Gas & Electric Company",230,0.49],[136,"Not available",115,0.47],[551,"Not available",230,0.44],[1077,"Pacific Gas & Electric Company",230,0.42],[167,"Azusa Light & Power",230,0.41],[805,"Pacific Gas & Electric Company",115,0.4],[871,"Not available",230,0.4],[867,"Pacific Gas & Electric Company",115,0.39],[11,"Pacificorp",115,0.39],[1187,"Azusa Light & Power",230,0.38],[1375,"Pacific Gas & Electric Company",115,0.38],[968,"Azusa Light & Power",230,0.37],[1337,"Pacific Gas & Electric Company",230,0.36],[1928,"LADWP",230,0.35],[893,"Not available",230,0.34],[16,"Pacificorp",115,0.33],[771,"Not available",230,0.32],[474,"Pacific Gas & Electric Company",230,0.31],[1146,"Reu",115,0.3],[1136,"Azusa Light & Power",230,0.29],[1635,"Pacific Gas & Electric Company",230,0.28],[622,"Azusa Light & Power",230,0.28],[960,"Azusa Light & Power",230,0.28],[1684,"Pacific Gas & Electric Company",115,0.27],[1956,"Southern California Edison",220,0.27],[162,"Pacific Gas & Electric Company",115,0.26],[1755,"Pacific Gas & Electric Company",115,0.26],[757,"Pacific Gas & Electric Company",115,0.25],[1319,"Azusa Light & Power",115,0.24],[1961,"Southern California Edison",230,0.23],[34,"Pacificorp",115,0.23],[1658,"Pacific Gas & Electric Company",230,0.22],[25,"Pacificorp",115,0.22],[911,"Azusa Light & Power",230,0.22],[766,"Azusa Light & Power",230,0.2],[203,"Pacific Gas & Electric Company",115,0.19],[60,"Azusa Light & Power",115,0.18],[1711,"Not available",115,0.17],[1615,"Pacific Gas & Electric Company",115,0.16],[939,"Pacific Gas & Electric Company",230,0.16],[1295,"Pacific Gas & Electric Company",115,0.15],[564,"Pacific Gas & Electric Company",230,0.15],[1923,"Southern California Edison",220,0.15],[138,"Pacific Gas & Electric Company",115,0.14],[1724,"Pacific Gas & Electric Company",115,0.12],[2014,"Southern California Edison",220,0.12],[506,"Pacific Gas & Electric Company",230,0.1],[602,"Pacific Gas & Electric Company",230,0.09],[678,"Azusa Light & Power",115,0.09],[241,"Pacific Gas & Electric Company",230,0.08],[693,"Pacific Gas & Electric Company",230,0.07],[204,"Azusa Light & Power",230,0.07],[1193,"Pacific Gas & Electric Company",115,0.06],[1532,"Pacific Gas & Electric Company",230,0.06],[1449,"Not available",230,0.04],[193,"Pacific Gas & Electric Company",115,0.04],[1864,"Pacific Gas & Electric Company",115,0.04],[1687,"Pacific Gas & Electric Company",115,0.03],[264,"San Diego Gas & Electric",138,0.03],[26,"Pacificorp",115,0.03],[562,"Not available",230,0.02],[582,"Trinity Public Utilities District",115,0.01]]};
+const fmt = n => n.toLocaleString('en-US',{maximumFractionDigits:0});
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// funnel
+const F = [['All ≥115 kV line geometry', D.all_km, '#8a8580'],['Inside CAL FIRE hazard mapping', D.tot_km, '#b9b3ab'],['In Very High hazard zones', D.vh_km, '#c8102e'],['Very High and burned since 1990', D.joint_km, '#ff6a13']];
+document.getElementById('fun').innerHTML = F.map(([l,v,c])=>`<div><span>${l}</span><em><i style="width:${(v/F[0][1]*78).toFixed(2)}%;background:${c}"></i>${fmt(v)} km</em></div>`).join('');
+
+// hazard classes
+const cc = {NonWildland:'#b9b3ab',Moderate:'#f2c14e',High:'#f07f2a','Very High':'#c8102e'};
+const mx = Math.max(...D.classes.map(c=>c.km));
+document.getElementById('cls').innerHTML = D.classes.map(c=>`<div><span>${c.cls}</span><i style="width:${(c.km/mx*100).toFixed(1)}%;background:${cc[c.cls]}"></i><span>${fmt(c.km)} km</span></div>`).join('');
+
+// pareto
+const svg = d3.select('#pareto');
+function drawP(){
+ const el = svg.node(), W = el.clientWidth, H = el.clientHeight, m = {l:44,r:14,t:10,b:34};
+ svg.selectAll('*').remove();
+ const x = d3.scaleLinear([1,D.cum.length],[m.l,W-m.r]), y = d3.scaleLinear([0,1],[H-m.b,m.t]);
+ svg.append('g').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(Math.min(6,W/90)).tickSizeOuter(0));
+ svg.append('g').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickFormat(d3.format('.0%')).tickSizeOuter(0));
+ svg.selectAll('.domain,.tick line').attr('stroke','var(--rule)');
+ const k = D.top10_n;
+ svg.append('rect').attr('x',x(1)).attr('y',m.t).attr('width',Math.max(1,x(k)-x(1))).attr('height',H-m.b-m.t).attr('fill','var(--fire)').attr('opacity',.12);
+ svg.append('path').attr('d',d3.line((d,i)=>x(i+1),d=>y(d))(D.cum)).attr('fill','none').attr('stroke','var(--fire)').attr('stroke-width',2.5);
+ svg.append('text').attr('x',x(k)+6).attr('y',y(D.cum[k-1])+16).text(`top ${k} lines → ${Math.round(D.cum[k-1]*100)}%`).style('fill','var(--ink)');
+ svg.append('text').attr('x',W-m.r).attr('y',H-4).attr('text-anchor','end').text('line rank');
+}
+const roP = new ResizeObserver(drawP); roP.observe(svg.node());
+
+// table
+const tb = document.querySelector('#top tbody');
+tb.innerHTML = D.top.map((r,i)=>`<tr data-id="${r.id}"><td>${i+1}</td><td>${r.id}</td><td>${esc(r.owner)}</td><td class="n">${r.kv}</td><td class="n">${r.joint.toFixed(2)}</td><td class="n">${r.fire.toFixed(2)}</td></tr>`).join('');
+
+// map
+const cv = document.getElementById('map'), ctx = cv.getContext('2d'), tip = document.getElementById('tip');
+let tx=[], fire=[], vh=[], ca=[], sel=null, T=d3.zoomIdentity;
+const jointSet = new Set(D.joint_ids), info = new Map(D.lineinfo.map(r=>[r[0],r]));
+const proj = d3.geoConicEqualArea().parallels([34,40.5]).rotate([120,0]);
+const L = id => document.getElementById(id).checked;
+function size(){ const r=cv.getBoundingClientRect(), dpr=Math.min(2,devicePixelRatio||1); cv.width=r.width*dpr; cv.height=r.height*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+ proj.fitExtent([[16,40],[r.width-60,r.height-16]],{type:'MultiPoint',coordinates:ca.flat()});
+ draw(); }
+function ring(r){ for(let i=0;i<r.length;i++){const p=proj(r[i]); const X=T.applyX(p[0]),Y=T.applyY(p[1]); i?ctx.lineTo(X,Y):ctx.moveTo(X,Y);} }
+function draw(){
+ const r=cv.getBoundingClientRect(); ctx.clearRect(0,0,r.width,r.height);
+ ctx.fillStyle='#24201c'; ctx.strokeStyle='#4a443d'; ctx.lineWidth=1;
+ ctx.beginPath(); ca.forEach(ring); ctx.fill(); ctx.stroke();
+ if(L('L_vh')){ctx.fillStyle='rgba(200,16,46,.55)';ctx.beginPath();vh.forEach(p=>{ring(p);ctx.closePath()});ctx.fill();}
+ if(L('L_fire')){ctx.fillStyle='rgba(255,106,19,.5)';ctx.beginPath();fire.forEach(p=>{ring(p);ctx.closePath()});ctx.fill();}
+ const lw = Math.min(3,0.6+T.k*0.15);
+ if(L('L_tx')){ctx.strokeStyle='rgba(190,184,176,.55)';ctx.lineWidth=lw*0.8;ctx.beginPath();tx.forEach(l=>l[2].forEach(ring));ctx.stroke();}
+ if(L('L_joint')){ctx.strokeStyle='#ffe14d';ctx.lineWidth=lw*2;ctx.beginPath();tx.forEach(l=>{if(jointSet.has(l[0]))l[2].forEach(ring)});ctx.stroke();}
+ if(sel!=null){const l=tx.find(t=>t[0]===sel); if(l){ctx.strokeStyle='#fff';ctx.lineWidth=lw*3.5;ctx.beginPath();l[2].forEach(ring);ctx.stroke();}}
+}
+const zoom = d3.zoom().scaleExtent([1,40]).on('zoom',e=>{T=e.transform;draw();});
+d3.select(cv).call(zoom);
+document.getElementById('zin').onclick=()=>d3.select(cv).transition().duration(250).call(zoom.scaleBy,1.8);
+document.getElementById('zout').onclick=()=>d3.select(cv).transition().duration(250).call(zoom.scaleBy,1/1.8);
+document.getElementById('zre').onclick=()=>{sel=null;d3.select(cv).transition().duration(300).call(zoom.transform,d3.zoomIdentity);};
+['L_vh','L_fire','L_tx','L_joint'].forEach(id=>document.getElementById(id).onchange=draw);
+function focusLine(id){ const l=tx.find(t=>t[0]===id); if(!l) return; sel=id;
+ const pts=l[2].flat().map(p=>proj(p)), xs=pts.map(p=>p[0]), ys=pts.map(p=>p[1]), r=cv.getBoundingClientRect();
+ const [x0,x1,y0,y1]=[Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)];
+ const k=Math.min(40,0.5*Math.min(r.width/Math.max(x1-x0,1),r.height/Math.max(y1-y0,1)));
+ d3.select(cv).transition().duration(600).call(zoom.transform,d3.zoomIdentity.translate(r.width/2,r.height/2).scale(Math.max(4,Math.min(k,14))).translate(-(x0+x1)/2,-(y0+y1)/2));
+ document.querySelectorAll('#top tr').forEach(tr=>tr.classList.toggle('on',+tr.dataset.id===id));
+ cv.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
+}
+tb.addEventListener('click',e=>{const tr=e.target.closest('tr'); if(tr) focusLine(+tr.dataset.id);});
+// hover: nearest joint line
+cv.addEventListener('mousemove',e=>{
+ if(!L('L_joint')){tip.hidden=true;return;}
+ const b=cv.getBoundingClientRect(), mx=e.clientX-b.left, my=e.clientY-b.top; let best=null, bd=64;
+ for(const l of tx){ if(!jointSet.has(l[0])) continue; for(const s of l[2]) for(const p of s){const q=proj(p),X=T.applyX(q[0]),Y=T.applyY(q[1]),d=(X-mx)**2+(Y-my)**2; if(d<bd){bd=d;best=l[0];}}}
+ if(best==null){tip.hidden=true;return;}
+ const r=info.get(best); tip.hidden=false; tip.textContent=`Line ${best} · ${r[1]} · ${r[2]} kV · ${r[3].toFixed(2)} km joint`;
+ tip.style.left=Math.min(mx+12,b.width-250)+'px'; tip.style.top=(my+12)+'px';
+});
+cv.addEventListener('mouseleave',()=>tip.hidden=true);
+Promise.all(['ca.json','tx.json','fire.json','vh.json'].map(u=>fetch(u).then(r=>r.json()))).then(([a,b,c,d])=>{ca=a;tx=b;fire=c;vh=d;size();}).catch(()=>{document.querySelector('.maphint').textContent='Map layers could not load';});
+const roM = new ResizeObserver(()=>{ if(ca.length) size(); }); roM.observe(cv);
+}
+</script>
+</html>
